@@ -1,10 +1,13 @@
 import React from "react";
-import { Search, CircleHelp } from "lucide-react";
+import { Search, CircleHelp, UserCircle } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../customer/context/AuthContext";
 
 import "./Navbar.css";
 
 const Navbar = () => {
+  const { user } = useAuth();
+
   return (
     <header className="navbar">
       {/* Left */}
@@ -28,15 +31,13 @@ const Navbar = () => {
 
         <Link to="/seller/profile" className="profile-section">
           <div className="profile-info">
-            <h4>Alex Rivera</h4>
-            <span>Store Manager</span>
+            <h4>{user?.fullName || user?.username || "Seller"}</h4>
+            <span>Seller Account</span>
           </div>
 
-          <img
-            src="https://i.pravatar.cc/100?img=12"
-            alt="Profile"
-            className="profile-image"
-          />
+          <div className="profile-icon">
+            <UserCircle size={42} />
+          </div>
         </Link>
       </div>
     </header>

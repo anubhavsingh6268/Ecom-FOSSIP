@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import heart from "../Assets/heart.png";
 import redHeart from "../Assets/red-heart.png";
 import { useShop } from "../context/useShop";
+import { getProductImageUrl } from "../../utils/productImage";
 
 function ProductCard({ product }) {
   const navigate = useNavigate();
@@ -40,7 +41,7 @@ function ProductCard({ product }) {
         />
 
         <img
-          src={product.images?.[0]?.url || product.image || "/placeholder.png"}
+          src={getProductImageUrl(product, "/placeholder.png")}
           alt={product.name}
           className="image"
         />

@@ -1,5 +1,6 @@
 import React from "react";
 import "./OrderDetailsModal.css";
+import { getProductImageUrl } from "../../../utils/productImage";
 
 const OrderDetailsModal = ({ order, onClose }) => {
   if (!order) return null;
@@ -53,7 +54,10 @@ const OrderDetailsModal = ({ order, onClose }) => {
 
           {order.items?.map((item) => (
             <div className="product-card" key={item._id}>
-              <img src={item.product?.images?.[0]} alt={item.product?.name} />
+              <img
+                src={getProductImageUrl(item.product)}
+                alt={item.product?.name}
+              />
 
               <div className="product-info">
                 <h4>{item.product?.name}</h4>

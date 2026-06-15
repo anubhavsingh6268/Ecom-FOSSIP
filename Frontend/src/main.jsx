@@ -30,6 +30,7 @@ import CreateProfile from "./seller/pages/CreateProfile.jsx";
 import Orders from "./seller/pages/OrdersDashboard.jsx";
 import Customers from "./seller/pages/CustomerPage.jsx";
 import SellerProfile from "./seller/pages/Profile.jsx";
+import Settings from "./seller/pages/Settings.jsx";
 
 const router = createBrowserRouter([
   {
@@ -104,10 +105,10 @@ const router = createBrowserRouter([
         path: "customers",
         element: <Customers />,
       },
-      // {
-      //   path: "reviews",
-      //   element: <Reviews />,
-      // },
+      {
+        path: "settings",
+        element: <Settings />,
+      },
       {
         path: "profile",
         element: <SellerProfile />,

@@ -14,7 +14,7 @@ export const profileService = {
   // ================= USER =================
 
   getCurrentUser: async () => {
-    const res = await axios.get(`${API_URL}/users/current-user`, {
+    const res = await axios.get(`${API_URL}/users/me`, {
       headers: getAuthHeaders(),
     });
 

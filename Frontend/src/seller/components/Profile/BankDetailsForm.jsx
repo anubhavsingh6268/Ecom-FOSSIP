@@ -106,10 +106,12 @@ const BankDetailsForm = ({ profile, onInputChange, onSave }) => {
         </div>
       </div>
 
-      <button className="profile-save-btn" onClick={onSave}>
-        <Save size={18} />
-        Save Bank Details
-      </button>
+      {onSave && (
+        <button className="profile-save-btn" onClick={onSave}>
+          <Save size={18} />
+          Save Bank Details
+        </button>
+      )}
     </div>
   );
 };

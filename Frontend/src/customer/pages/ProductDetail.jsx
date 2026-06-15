@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import "./ProductDetails.css";
 import { useShop } from "../context/useShop";
+import { getProductImageUrl } from "../../utils/productImage";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
 
@@ -42,7 +43,7 @@ function ProductDetail() {
   if (loading) return <p className="product-not-found">Loading...</p>;
   if (!product) return <p className="product-not-found">Product not found</p>;
 
-  const imageUrl = product.images?.[0]?.url;
+  const imageUrl = getProductImageUrl(product);
 
   const handleAddToCart = () => {
     if (!selectedSize) {

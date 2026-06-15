@@ -1,5 +1,6 @@
 import React from "react";
 import "./CustomerModal.css";
+import { getProductImageUrl } from "../../../utils/productImage";
 
 const CustomerDetailsModal = ({ customer, onClose }) => {
   if (!customer) return null;
@@ -41,7 +42,7 @@ const CustomerDetailsModal = ({ customer, onClose }) => {
         <div className="products-list">
           {customer.products?.map((product) => (
             <div className="product-card" key={product._id}>
-              <img src={product.images?.[0]} alt="" />
+              <img src={getProductImageUrl(product)} alt={product.name} />
 
               <div>
                 <h4>{product.name}</h4>

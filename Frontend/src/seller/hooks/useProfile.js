@@ -39,6 +39,8 @@ const initialState = {
   upiId: "",
 };
 
+const readApiData = (response) => response?.data || response || {};
+
 const useProfile = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -65,8 +67,10 @@ const useProfile = () => {
         sellerRes = null;
       }
 
-      const user = userRes?.data || {};
-      const seller = sellerRes?.data || {};
+      const seller = readApiData(sellerRes);
+      const userData = readApiData(userRes);
+      const user =
+        Object.keys(userData).length > 0 ? userData : seller.user || {};
 
       setProfile({
         avatar: user.avatar || initialState.avatar,
@@ -99,6 +103,8 @@ const useProfile = () => {
         bankName: seller.bankName || "",
 
         upiId: seller.upiId || "",
+
+        verificationStatus: seller.verificationStatus || "pending",
       });
     } catch (err) {
       console.error(err);

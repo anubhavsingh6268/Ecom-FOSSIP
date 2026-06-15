@@ -1,7 +1,6 @@
 // src/seller/pages/Profile.jsx
 
 import React from "react";
-import { useNavigate } from "react-router-dom";
 
 import "./profile.css";
 
@@ -15,8 +14,6 @@ import useProfile from "../hooks/useProfile";
 import { profileService } from "../services/profileService";
 
 const Profile = () => {
-  const navigate = useNavigate();
-
   const {
     loading,
     error,
@@ -29,6 +26,7 @@ const Profile = () => {
     handleGovernmentImageChange,
 
     saveProfile,
+    savePersonalDetails,
   } = useProfile();
 
   const handlePersonalSave = async () => {
@@ -85,19 +83,28 @@ const Profile = () => {
         onSave={handlePersonalSave}
       />
 
-      <StoreInfoForm profile={profile} onInputChange={handleInputChange} />
+      <StoreInfoForm
+        profile={profile}
+        onInputChange={handleInputChange}
+        onSave={handleSave}
+      />
 
       <GovernmentIdForm
         profile={profile}
         onInputChange={handleInputChange}
         onImageChange={handleGovernmentImageChange}
+        onSave={handleSave}
       />
 
-      <BankDetailsForm profile={profile} onInputChange={handleInputChange} />
+      <BankDetailsForm
+        profile={profile}
+        onInputChange={handleInputChange}
+        onSave={handleSave}
+      />
 
       <div className="profile-create-btn-container">
         <button className="profile-save-btn" onClick={handleSave}>
-          Create Seller Profile
+          Update Seller Profile
         </button>
       </div>
     </div>

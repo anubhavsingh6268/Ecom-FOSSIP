@@ -123,10 +123,12 @@ const GovernmentIdForm = ({
         </div>
       </div>
 
-      <button className="profile-save-btn" onClick={onSave}>
-        <Save size={18} />
-        Save Verification Details
-      </button>
+      {onSave && (
+        <button className="profile-save-btn" onClick={onSave}>
+          <Save size={18} />
+          Save Verification Details
+        </button>
+      )}
     </div>
   );
 };

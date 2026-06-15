@@ -1,6 +1,7 @@
 import React from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import "./filtersandtable.css";
+import { getProductImageUrl } from "../../../utils/productImage";
 
 const ProductTable = ({
   products = [],
@@ -56,10 +57,10 @@ const ProductTable = ({
 
               const status = product.status || "inactive";
 
-              const image =
-                product.image ||
-                (Array.isArray(product.images) && product.images[0]) ||
-                "https://via.placeholder.com/60";
+              const image = getProductImageUrl(
+                product,
+                "https://via.placeholder.com/60?text=No+Image",
+              );
 
               return (
                 <tr key={id}>
