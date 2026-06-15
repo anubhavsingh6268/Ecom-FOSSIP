@@ -11,9 +11,11 @@ import {
   getSellerDashboard,
   getSellerProducts,
   getLowStockProducts,
+  getCustomers,
 } from "../controllers/seller.controller.js";
 
 const router = Router();
+console.log("Seller routes loaded");
 
 router.post(
   "/profile",
@@ -32,6 +34,8 @@ router.delete(
 );
 
 router.get("/orders", verifyJWT, authorizeRoles("seller"), getSellerOrders);
+
+router.get("/customers", verifyJWT, authorizeRoles("seller"), getCustomers);
 
 router.patch(
   "/orders/:id/status",

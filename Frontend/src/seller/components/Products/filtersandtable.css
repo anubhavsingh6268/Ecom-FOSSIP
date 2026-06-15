@@ -1,0 +1,159 @@
+/* Filters */
+
+.product-filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.product-filters select {
+  border: 1px solid #ececec;
+  background: white;
+
+  border-radius: 10px;
+
+  padding: 12px 14px;
+
+  font-size: 14px;
+
+  cursor: pointer;
+}
+
+.clear-filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  border: none;
+
+  background: transparent;
+
+  color: #6b7280;
+
+  cursor: pointer;
+
+  padding: 12px;
+}
+
+/* Table */
+
+.product-table-wrapper {
+  overflow-x: auto;
+}
+
+.product-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.product-table thead th {
+  padding: 18px 16px;
+
+  font-size: 12px;
+
+  text-transform: uppercase;
+
+  color: #8b8b8b;
+
+  text-align: left;
+
+  border-bottom: 1px solid #ececec;
+}
+
+.product-table tbody td {
+  padding: 18px 16px;
+
+  border-bottom: 1px solid #f2f2f2;
+}
+
+.table-product-image {
+  width: 52px;
+  height: 52px;
+
+  border-radius: 10px;
+
+  object-fit: cover;
+}
+
+.product-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.table-product-name {
+  font-weight: 600;
+}
+
+.table-product-subtitle {
+  font-size: 13px;
+  color: #8b8b8b;
+}
+
+.category-pill {
+  background: #f3f4f6;
+
+  padding: 6px 10px;
+
+  border-radius: 999px;
+
+  font-size: 11px;
+
+  text-transform: uppercase;
+}
+
+.stock-zero {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.status-pill {
+  display: inline-flex;
+
+  padding: 6px 10px;
+
+  border-radius: 999px;
+
+  font-size: 12px;
+
+  text-transform: capitalize;
+}
+
+.status-pill.active {
+  background: rgba(34, 197, 94, 0.12);
+  color: #16a34a;
+}
+
+.status-pill.draft {
+  background: rgba(107, 114, 128, 0.12);
+  color: #6b7280;
+}
+
+.status-pill.out-of-stock {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+
+.table-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.table-actions button {
+  border: none;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  color: #6b7280;
+}
+
+.table-actions button:hover {
+  color: #111827;
+}
+
+.empty-products {
+  text-align: center;
+  padding: 40px;
+  color: #8b8b8b;
+}

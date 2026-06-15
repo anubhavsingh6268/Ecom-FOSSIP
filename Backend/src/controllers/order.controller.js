@@ -1,4 +1,6 @@
 import { Order } from "../models/Order.js";
+import mongoose from "mongoose";
+
 import { Cart } from "../models/Cart.js";
 import { Product } from "../models/Product.js";
 import { User } from "../models/User.js";
@@ -94,11 +96,18 @@ const getMyOrders = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .json(new ApiResponse(200, orders, "Orders fetched successfully"));
+    .json(new ApiResponse(200, orders, "Buyer orders fetched"));
 });
 
 const getOrderById = asyncHandler(async (req, res) => {
-  const order = await Order.findById(req.params.id).populate("items.product");
+  const { id } = req.params;
+
+  // 🔥 prevent crash
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new ApiError(400, "Invalid order id");
+  }
+
+  const order = await Order.findById(id).populate("items.product");
 
   if (!order) {
     throw new ApiError(404, "Order not found");
@@ -108,4 +117,56 @@ const getOrderById = asyncHandler(async (req, res) => {
     .status(200)
     .json(new ApiResponse(200, order, "Order fetched successfully"));
 });
-export { createOrder, getMyOrders, getOrderById };
+
+const getSellerOrders = asyncHandler(async (req, res) => {
+  const sellerId = req.user._id;
+
+  const orders = await Order.find({
+    "items.seller": sellerId,
+  })
+    .populate("user", "username email phoneNumber")
+    .populate("items.product")
+    .sort({ createdAt: -1 });
+
+  // OPTIONAL: filter only seller items inside each order
+  const filteredOrders = orders.map((order) => {
+    const sellerItems = order.items.filter(
+      (item) => item.seller.toString() === sellerId.toString(),
+    );
+
+    return {
+      ...order._doc,
+      items: sellerItems,
+    };
+  });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, filteredOrders, "Seller orders fetched"));
+});
+
+const updateOrderStatus = asyncHandler(async (req, res) => {
+  const { status } = req.body;
+
+  const order = await Order.findById(req.params.id);
+
+  if (!order) {
+    throw new ApiError(404, "Order not found");
+  }
+
+  order.orderStatus = status;
+
+  await order.save();
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, order, "Order status updated successfully"));
+});
+
+export {
+  createOrder,
+  getMyOrders,
+  getOrderById,
+  getSellerOrders,
+  updateOrderStatus,
+};

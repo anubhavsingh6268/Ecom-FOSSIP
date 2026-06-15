@@ -6,29 +6,31 @@ import { useShop } from "../context/useShop";
 
 function ProductCard({ product }) {
   const navigate = useNavigate();
-
   const { wishlistItems, addToWishlist, removeFromWishlist } = useShop();
 
+  const productId = product?._id || product?.id;
+
   const handleClick = () => {
-    navigate(`/product/${product._id || product.id}`);
+    navigate(`/product/${productId}`);
   };
 
   const isWishlisted = wishlistItems.some(
-    (item) => item.product._id === product._id,
+    (item) => item.product?._id === productId,
   );
 
   const handleHeartClick = (e) => {
     e.stopPropagation();
 
     if (isWishlisted) {
-      removeFromWishlist(product._id);
+      removeFromWishlist(productId);
     } else {
-      addToWishlist(product._id);
+      addToWishlist(productId);
     }
   };
 
   return (
     <article className="product-card" onClick={handleClick}>
+      {/* IMAGE SECTION */}
       <div className="image-wrap">
         <img
           src={isWishlisted ? redHeart : heart}
@@ -38,7 +40,7 @@ function ProductCard({ product }) {
         />
 
         <img
-          src={product.images?.[0]?.url || product.image}
+          src={product.images?.[0]?.url || product.image || "/placeholder.png"}
           alt={product.name}
           className="image"
         />
@@ -46,12 +48,19 @@ function ProductCard({ product }) {
         {product.age && <span className="age-badge">{product.age}</span>}
       </div>
 
+      {/* DETAILS */}
       <div className="product-details">
-        <h3>{product.brand}</h3>
+        <h3>{product.brand || "Brand"}</h3>
 
-        <p>{product.name}</p>
+        <p className="product-name">{product.name}</p>
 
-        <strong>Rs. {product.price}</strong>
+        <div className="price">
+          <strong>Rs. {product.price}</strong>
+
+          {product.discountedPrice && (
+            <span className="old-price">Rs. {product.discountedPrice}</span>
+          )}
+        </div>
 
         <span className="rating">
           {product.averageRating || product.rating || 0}

@@ -12,10 +12,9 @@ const getCurrentUser = asyncHandler(async (req, res) => {
 });
 
 // UPDATE PROFILE (NOT PASSWORD) ------------------------
-
 const updateProfile = asyncHandler(async (req, res) => {
   try {
-    const { fullName, phoneNumber, address } = req.body;
+    const { fullName, phoneNumber, address, imageURL } = req.body;
 
     const user = await User.findById(req.user._id);
 
@@ -23,9 +22,16 @@ const updateProfile = asyncHandler(async (req, res) => {
       throw new ApiError(404, "User not found");
     }
 
-    if (fullName) user.fullName = fullName;
-    if (phoneNumber) user.phoneNumber = phoneNumber;
+    // Basic Information
+    if (fullName !== undefined) {
+      user.fullName = fullName;
+    }
 
+    if (phoneNumber !== undefined) {
+      user.phoneNumber = phoneNumber;
+    }
+
+    // Address
     if (address) {
       user.address = {
         ...user.address,
@@ -33,13 +39,22 @@ const updateProfile = asyncHandler(async (req, res) => {
       };
     }
 
-    await user.save({ validateBeforeSave: false });
+    // Avatar
+    if (imageURL) {
+      user.avatar = {
+        ...user.avatar,
+        url: imageURL,
+      };
+    }
+
+    await user.save({
+      validateBeforeSave: false,
+    });
 
     return res
       .status(200)
       .json(new ApiResponse(200, user, "Profile updated successfully"));
   } catch (error) {
-    // 🚨 HANDLE DUPLICATE PHONE NUMBER ERROR
     if (error.code === 11000 && error.keyPattern?.phoneNumber) {
       return res.status(400).json({
         success: false,
@@ -50,7 +65,6 @@ const updateProfile = asyncHandler(async (req, res) => {
     throw error;
   }
 });
-
 // DELETE OWN ACCOUNT ------------------------
 
 const deleteAccount = asyncHandler(async (req, res) => {

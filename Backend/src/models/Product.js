@@ -25,8 +25,14 @@ const productSchema = new mongoose.Schema(
 
     images: [
       {
-        url: String,
-        localPath: String,
+        url: {
+          type: String,
+          required: true,
+        },
+        publicId: {
+          type: String,
+          required: true,
+        },
       },
     ],
     category: {

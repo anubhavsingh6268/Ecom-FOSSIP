@@ -1,73 +1,17 @@
-// Customer Service - Mock implementation
-import { mockCustomers } from "../data/mockCustomers";
+// src/seller/services/customerService.js
 
-// Simulate API delay
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import axios from "axios";
 
-export const getAllCustomers = async (filters = {}) => {
-  await delay(300);
-  let result = [...mockCustomers];
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
 
-  if (filters.search) {
-    result = result.filter(
-      (c) =>
-        c.name.toLowerCase().includes(filters.search.toLowerCase()) ||
-        c.email.toLowerCase().includes(filters.search.toLowerCase()),
-    );
-  }
+const getAuthHeaders = () => ({
+  Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+});
 
-  if (filters.status) {
-    result = result.filter((c) => c.status === filters.status);
-  }
+export const getCustomers = async () => {
+  const res = await axios.get(`${BASE_URL}/seller/customers`, {
+    headers: getAuthHeaders(),
+  });
 
-  return result;
-};
-
-export const getCustomerById = async (customerId) => {
-  await delay(200);
-  return mockCustomers.find((c) => c._id === customerId) || null;
-};
-
-export const updateCustomerStatus = async (customerId, status) => {
-  await delay(300);
-  const customer = mockCustomers.find((c) => c._id === customerId);
-  if (customer) {
-    customer.status = status;
-    return customer;
-  }
-  throw new Error("Customer not found");
-};
-
-export const deleteCustomer = async (customerId) => {
-  await delay(300);
-  const index = mockCustomers.findIndex((c) => c._id === customerId);
-  if (index > -1) {
-    const deleted = mockCustomers.splice(index, 1);
-    return deleted[0];
-  }
-  throw new Error("Customer not found");
-};
-
-export const getCustomerOrders = async (customerId) => {
-  await delay(300);
-  const customer = mockCustomers.find((c) => c._id === customerId);
-  if (customer) {
-    return {
-      customerId,
-      totalOrders: customer.totalOrders,
-      totalSpent: customer.totalSpent,
-      lastOrderDate: customer.lastOrderDate,
-    };
-  }
-  throw new Error("Customer not found");
-};
-
-export const searchCustomers = async (query) => {
-  await delay(300);
-  return mockCustomers.filter(
-    (c) =>
-      c.name.toLowerCase().includes(query.toLowerCase()) ||
-      c.email.toLowerCase().includes(query.toLowerCase()) ||
-      c.phone.includes(query),
-  );
+  return res.data.data;
 };

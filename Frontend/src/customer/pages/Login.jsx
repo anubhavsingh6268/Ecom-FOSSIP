@@ -57,7 +57,7 @@ const Login = () => {
 
       login(user, token);
 
-      navigate(user?.role === "seller" ? "/seller" : "/");
+      navigate(user?.role === "seller" ? "/seller/profile" : "/");
     } catch (err) {
       setError(err?.response?.data?.message || "Login failed");
     } finally {

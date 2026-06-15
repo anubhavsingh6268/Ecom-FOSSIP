@@ -1,0 +1,61 @@
+.create-profile-page {
+  padding: 24px;
+  background: #f8f9fb;
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.create-profile-header {
+  background: white;
+
+  padding: 28px;
+
+  border-radius: 18px;
+
+  border: 1px solid #ececec;
+}
+
+.create-profile-header h1 {
+  margin: 0;
+
+  color: #111827;
+
+  font-size: 32px;
+
+  font-weight: 700;
+}
+
+.create-profile-header p {
+  margin-top: 12px;
+
+  color: #6b7280;
+
+  font-size: 15px;
+}
+
+.create-profile-btn {
+  border: none;
+
+  background: #84cc16;
+
+  color: #111827;
+
+  padding: 16px;
+
+  border-radius: 14px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  font-size: 15px;
+
+  transition: 0.2s;
+}
+
+.create-profile-btn:hover {
+  background: #65a30d;
+}

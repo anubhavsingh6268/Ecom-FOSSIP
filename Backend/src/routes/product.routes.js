@@ -2,6 +2,7 @@ import { Router } from "express";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { authorizeRoles } from "../middlewares/role.middleware.js";
 import { getProductById } from "../middlewares/product.middleware.js";
+import { upload } from "../middlewares/multer.middleware.js";
 
 import {
   createProduct,
@@ -9,12 +10,24 @@ import {
   updateProduct,
   getProducts,
   SingleProductById,
+  getAllProductsForBuyers,
 } from "../controllers/product.controller.js";
 
 const router = Router();
 
-router.get("/", getProducts);
-router.post("/", verifyJWT, authorizeRoles("seller"), createProduct);
+router.get("/seller", verifyJWT, authorizeRoles("seller"), getProducts);
+
+router.get("/", getAllProductsForBuyers);
+
+router.get("/seller", verifyJWT, authorizeRoles("seller"), getProducts);
+
+router.post(
+  "/",
+  verifyJWT,
+  authorizeRoles("seller"),
+  upload.array("images", 5),
+  createProduct,
+);
 
 router.patch(
   "/:id",

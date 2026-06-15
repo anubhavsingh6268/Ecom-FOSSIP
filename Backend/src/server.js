@@ -33,6 +33,8 @@ app.use(
   }),
 );
 
+app.use(express.urlencoded({ extended: true }));
+
 //Routes
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/seller", sellerRouter);

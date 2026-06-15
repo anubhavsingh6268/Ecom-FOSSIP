@@ -6,6 +6,7 @@ import "./index.css";
 import { AuthProvider } from "./customer/context/AuthContext";
 
 import App from "./App.jsx";
+import AppSeler from "./AppSeler.jsx";
 
 // Customer Pages
 import Home from "./customer/pages/Home.jsx";
@@ -19,17 +20,16 @@ import Wishlist from "./customer/pages/Wishlist.jsx";
 import CustProfile from "./customer/pages/Profile.jsx";
 import Cart from "./customer/pages/Cart.jsx";
 
-// Seller Layout
-import SellerLayout from "./seller/components/layout/Layout.jsx";
+// // Seller Layout
+// import SellerLayout from "./seller/components/layout/Layout.jsx";
 
 // Seller Pages
-import { Dashboard } from "./seller/pages/Dashboard/Dashboard.jsx";
-import { AllProducts } from "./seller/pages/Products/AllProducts.jsx";
-import { Orders } from "./seller/pages/Orders/Orders.jsx";
-import Customers from "./seller/pages/Customers/Customers.jsx";
-import { Reviews } from "./seller/pages/Reviews/Reviews.jsx";
-import Inventory from "./seller/pages/Inventory/Inventory.jsx";
-import SellerProfile from "./seller/pages/Settings/Profile.jsx";
+import Dashboard from "./seller/pages/Dashboard.jsx";
+import Products from "./seller/pages/products.jsx";
+import CreateProfile from "./seller/pages/CreateProfile.jsx";
+import Orders from "./seller/pages/OrdersDashboard.jsx";
+import Customers from "./seller/pages/CustomerPage.jsx";
+import SellerProfile from "./seller/pages/Profile.jsx";
 
 const router = createBrowserRouter([
   {
@@ -39,6 +39,10 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <Home />,
+      },
+      {
+        path: "explore",
+        element: <Explore />,
       },
       {
         path: "explore/:gender",
@@ -78,7 +82,7 @@ const router = createBrowserRouter([
   // Seller Routes
   {
     path: "/seller",
-    element: <SellerLayout />,
+    element: <AppSeler />,
     children: [
       {
         index: true,
@@ -86,11 +90,11 @@ const router = createBrowserRouter([
       },
       {
         path: "products",
-        element: <AllProducts />,
+        element: <Products />,
       },
       {
-        path: "inventory",
-        element: <Inventory />,
+        path: "create-profile",
+        element: <CreateProfile />,
       },
       {
         path: "orders",
@@ -100,10 +104,10 @@ const router = createBrowserRouter([
         path: "customers",
         element: <Customers />,
       },
-      {
-        path: "reviews",
-        element: <Reviews />,
-      },
+      // {
+      //   path: "reviews",
+      //   element: <Reviews />,
+      // },
       {
         path: "profile",
         element: <SellerProfile />,

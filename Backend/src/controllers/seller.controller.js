@@ -4,6 +4,7 @@ import { ApiResponse } from "../utils/api-response.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { Order } from "../models/Order.js";
 import { Product } from "../models/Product.js";
+import { User } from "../models/User.js";
 
 const createOrUpdateSellerProfile = asyncHandler(async (req, res) => {
   const {
@@ -251,6 +252,69 @@ const getLowStockProducts = asyncHandler(async (req, res) => {
     );
 });
 
+const getCustomers = asyncHandler(async (req, res) => {
+  // Orders belonging to seller
+  const orders = await Order.find({
+    "items.seller": req.user._id,
+  })
+    .populate("user")
+    .populate("items.product");
+
+  // Unique customers
+  const customersMap = new Map();
+
+  orders.forEach((order) => {
+    const customer = order.user;
+
+    if (!customer) return;
+
+    if (!customersMap.has(customer._id.toString())) {
+      customersMap.set(customer._id.toString(), {
+        _id: customer._id,
+        username: customer.username,
+        email: customer.email,
+        phoneNumber: customer.phoneNumber,
+        address: customer.address,
+
+        totalOrders: 0,
+        totalSpent: 0,
+        lastOrderDate: order.createdAt,
+
+        products: [],
+      });
+    }
+
+    const existingCustomer = customersMap.get(customer._id.toString());
+
+    existingCustomer.totalOrders += 1;
+    existingCustomer.totalSpent += order.totalAmount;
+
+    if (order.createdAt > existingCustomer.lastOrderDate) {
+      existingCustomer.lastOrderDate = order.createdAt;
+    }
+
+    order.items.forEach((item) => {
+      if (item.seller && item.seller.toString() === req.user._id.toString()) {
+        existingCustomer.products.push({
+          _id: item.product?._id,
+          name: item.product?.name,
+          images: item.product?.images,
+          quantity: item.quantity,
+          size: item.size,
+          color: item.color,
+          price: item.price,
+        });
+      }
+    });
+  });
+
+  const customers = Array.from(customersMap.values());
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, customers, "Customers fetched successfully"));
+});
+
 export {
   createOrUpdateSellerProfile,
   getSellerProfile,
@@ -260,4 +324,5 @@ export {
   getSellerDashboard,
   getSellerProducts,
   getLowStockProducts,
+  getCustomers,
 };

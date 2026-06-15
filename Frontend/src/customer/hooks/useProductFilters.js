@@ -15,7 +15,9 @@ export function useProductFilters(products, appliedFilters) {
 
       const colorMatch =
         appliedFilters.colors.length === 0 ||
-        appliedFilters.colors.includes(product.color);
+        (Array.isArray(product.color)
+          ? product.color.some((color) => appliedFilters.colors.includes(color))
+          : appliedFilters.colors.includes(product.color));
 
       const priceMatch = product.price >= minPrice && product.price <= maxPrice;
 

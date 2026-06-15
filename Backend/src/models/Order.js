@@ -52,6 +52,7 @@ const orderSchema = new mongoose.Schema(
         "confirmed",
         "packed",
         "shipped",
+        "out for delivery",
         "delivered",
         "cancelled",
       ],

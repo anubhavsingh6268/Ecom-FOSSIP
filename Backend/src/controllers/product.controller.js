@@ -1,15 +1,18 @@
 import { Product } from "../models/Product.js";
 import { SellerProfile } from "../models/SellerProfile.js";
-import { asyncHandler } from "../utils/async-handler.js";
 import { User } from "../models/User.js";
+
+import { asyncHandler } from "../utils/async-handler.js";
 import { ApiError } from "../utils/api-error.js";
 import { ApiResponse } from "../utils/api-response.js";
+import { uploadToCloudinary } from "../utils/cloudinary.js";
 
 const createProduct = asyncHandler(async (req, res) => {
+  console.log("HEADERS:", req.headers);
+  console.log("BODY:", req.body);
   const {
     name,
     description,
-    images,
     category,
     subCategory,
     gender,
@@ -25,13 +28,15 @@ const createProduct = asyncHandler(async (req, res) => {
     isFeatured,
   } = req.body;
 
-  const seller = await User.findById(req.user.id);
+  const seller = await User.findById(req.user._id);
 
   if (!seller) {
     throw new ApiError(404, "Seller not found");
   }
 
-  const sellerProfile = await SellerProfile.findOne({ user: seller._id });
+  const sellerProfile = await SellerProfile.findOne({
+    user: seller._id,
+  });
 
   if (!sellerProfile) {
     throw new ApiError(
@@ -43,7 +48,7 @@ const createProduct = asyncHandler(async (req, res) => {
   if (!seller.phoneNumber) {
     throw new ApiError(
       400,
-      "Please complete your profile by adding a phone number before creating products.",
+      "Please add your phone number before creating products.",
     );
   }
 
@@ -68,15 +73,35 @@ const createProduct = asyncHandler(async (req, res) => {
   ) {
     throw new ApiError(
       400,
-      "Please complete all required seller profile details before creating products.",
+      "Please complete all required seller profile details.",
     );
+  }
+
+  const uploadedImages = [];
+
+  if (req.files && req.files.length > 0) {
+    for (const file of req.files) {
+      if (file.size > 5 * 1024 * 1024) {
+        throw new ApiError(
+          400,
+          `${file.originalname} exceeds the maximum size of 5MB`,
+        );
+      }
+
+      const image = await uploadToCloudinary(file.path);
+
+      uploadedImages.push({
+        url: image.url,
+        publicId: image.publicId,
+      });
+    }
   }
 
   const product = await Product.create({
     seller: req.user._id,
     name,
     description,
-    images,
+    images: uploadedImages,
     category,
     subCategory,
     gender,
@@ -90,6 +115,9 @@ const createProduct = asyncHandler(async (req, res) => {
     fabric,
     deliveryTime,
     isFeatured,
+
+    isPublished: true,
+    isDeleted: false,
   });
 
   return res
@@ -142,43 +170,78 @@ const updateProduct = asyncHandler(async (req, res) => {
   if (category) product.category = category;
   if (subCategory) product.subCategory = subCategory;
   if (brand) product.brand = brand;
-  if (price) product.price = price;
-  if (discountedPrice) product.discountedPrice = discountedPrice;
-  if (quantity !== undefined) product.quantity = quantity;
-  if (lowStockThreshold !== undefined)
+  if (price !== undefined) product.price = price;
+
+  if (discountedPrice !== undefined) {
+    product.discountedPrice = discountedPrice;
+  }
+
+  if (quantity !== undefined) {
+    product.quantity = quantity;
+  }
+
+  if (lowStockThreshold !== undefined) {
     product.lowStockThreshold = lowStockThreshold;
+  }
+
   if (size) product.size = size;
   if (color) product.color = color;
   if (fabric) product.fabric = fabric;
   if (deliveryTime) product.deliveryTime = deliveryTime;
-  if (isFeatured !== undefined) product.isFeatured = isFeatured;
 
-  await product.save({ validateBeforeSave: false });
+  if (isFeatured !== undefined) {
+    product.isFeatured = isFeatured;
+  }
+
+  await product.save();
 
   return res
     .status(200)
-    .json(new ApiResponse(200, product, "product updated successfully"));
+    .json(new ApiResponse(200, product, "Product updated successfully"));
 });
 
 const getProducts = asyncHandler(async (req, res) => {
-  const { gender } = req.query;
+  const page = Number(req.query.page) || 1;
+  const limit = 10;
+  const skip = (page - 1) * limit;
 
-  let query = {
-    isPublished: true,
+  const query = {
+    seller: req.user._id,
     isDeleted: false,
   };
 
-  if (gender) {
-    query.gender = gender;
+  if (req.query.category) {
+    query.category = req.query.category;
   }
 
-  const products = await Product.find(query);
+  if (req.query.brand) {
+    query.brand = req.query.brand;
+  }
 
-  const filters = {
-    categories: await Product.distinct("category", query),
-    brands: await Product.distinct("brand", query),
-    colors: await Product.distinct("color", query),
-    fabrics: await Product.distinct("fabric", query),
+  const totalItems = await Product.countDocuments(query);
+
+  const products = await Product.find(query)
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit);
+
+  const inventoryValue = products.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0,
+  );
+
+  const stats = {
+    inventoryValue,
+    inventoryGrowth: 0,
+    totalSku: totalItems,
+    warehouseCapacity: 100,
+  };
+
+  const pagination = {
+    currentPage: page,
+    totalPages: Math.ceil(totalItems / limit),
+    totalItems,
+    itemsPerPage: limit,
   };
 
   return res.status(200).json(
@@ -186,7 +249,8 @@ const getProducts = asyncHandler(async (req, res) => {
       200,
       {
         products,
-        filters,
+        stats,
+        pagination,
       },
       "Products fetched successfully",
     ),
@@ -207,8 +271,42 @@ const SingleProductById = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, product, "Product fetched successfully"));
 });
 
+const getAllProductsForBuyers = asyncHandler(async (req, res) => {
+  const { gender } = req.query;
+
+  let query = {
+    isDeleted: { $ne: true },
+    isPublished: { $ne: false },
+  };
+
+  if (gender) {
+    const escapedGender = String(gender).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    query.gender = new RegExp(`^${escapedGender}$`, "i");
+  }
+
+  const products = await Product.find(query).sort({ createdAt: -1 });
+
+  const filters = {
+    categories: await Product.distinct("category", query),
+    brands: await Product.distinct("brand", query),
+    colors: await Product.distinct("color", query),
+    fabrics: await Product.distinct("fabric", query),
+  };
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        { products, filters },
+        "Products fetched successfully",
+      ),
+    );
+});
+
 export {
   createProduct,
+  getAllProductsForBuyers,
   deleteProduct,
   updateProduct,
   getProducts,

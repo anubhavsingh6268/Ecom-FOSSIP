@@ -1,69 +1,32 @@
-import axiosInstance from '../api/axiosInstance';
-import { mockOrders } from '../data/mockOrders';
+import axios from "axios";
 
-const USE_MOCK = true;
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
 
-let localOrders = [...mockOrders];
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("accessToken");
 
-export const getOrders = async (params) => {
-  if (USE_MOCK) {
-    let result = [...localOrders];
-    if (params) {
-      if (params.search) {
-        const query = params.search.toLowerCase();
-        result = result.filter(o => 
-          o.orderNumber.toLowerCase().includes(query) || 
-          o.customer.name.toLowerCase().includes(query) ||
-          o.customer.email.toLowerCase().includes(query)
-        );
-      }
-      if (params.status) {
-        result = result.filter(o => o.status === params.status);
-      }
-    }
-    return result;
-  }
-  const response = await axiosInstance.get('/orders', { params });
-  return response.data;
+  return {
+    Authorization: `Bearer ${token}`,
+  };
 };
 
-export const getOrderById = async (id) => {
-  if (USE_MOCK) return localOrders.find(o => o._id === id);
-  const response = await axiosInstance.get(`/orders/${id}`);
-  return response.data;
+// SELLER ORDERS ONLY
+export const getOrders = async () => {
+  const res = await axios.get(`${API_URL}/orders/seller-orders`, {
+    headers: getAuthHeaders(),
+  });
+
+  return res.data.data;
 };
 
-export const updateOrderStatus = async (id, status) => {
-  if (USE_MOCK) {
-    const index = localOrders.findIndex(o => o._id === id);
-    if (index !== -1) {
-      localOrders[index] = { ...localOrders[index], status };
-      return localOrders[index];
-    }
-    throw new Error("Order not found");
-  }
-  const response = await axiosInstance.put(`/orders/${id}/status`, { status });
-  return response.data;
-};
+export const updateOrderStatus = async (orderId, status) => {
+  const res = await axios.patch(
+    `${API_URL}/orders/${orderId}/status`,
+    { status },
+    {
+      headers: getAuthHeaders(),
+    },
+  );
 
-export const getOrdersByCustomerEmail = async (email) => {
-  if (USE_MOCK) return localOrders.filter(o => o.customer.email.toLowerCase() === email.toLowerCase());
-  const response = await axiosInstance.get('/orders', { params: { email } });
-  return response.data;
-};
-
-export const createOrder = async (data) => {
-  if (USE_MOCK) {
-    const newOrder = {
-      ...data,
-      _id: "ord_" + Date.now().toString(),
-      orderNumber: "ORD-2026-" + Math.floor(1000 + Math.random() * 9000),
-      createdAt: new Date().toISOString(),
-      status: "Placed"
-    };
-    localOrders.unshift(newOrder);
-    return newOrder;
-  }
-  const response = await axiosInstance.post('/orders', data);
-  return response.data;
+  return res.data.data;
 };

@@ -1,25 +1,43 @@
-import { useState, useEffect } from 'react';
-import { getDashboardStats } from '../services/dashboardService';
+// src/hooks/useDashboard.js
 
-export const useDashboard = () => {
-  const [data, setData] = useState(null);
+import { useEffect, useState } from "react";
+
+import { dashboardService } from "../services/dashboardService";
+
+const useDashboard = () => {
+  const [dashboardData, setDashboardData] = useState(null);
+
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        setLoading(true);
-        const res = await getDashboardStats();
-        setData(res);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchDashboardData();
+    fetchDashboard();
   }, []);
 
-  return { data, loading, error };
+  const fetchDashboard = async () => {
+    try {
+      setLoading(true);
+
+      setError("");
+
+      const data = await dashboardService.getDashboardData();
+
+      setDashboardData(data);
+    } catch (err) {
+      setError(err.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return {
+    dashboardData,
+    loading,
+    error,
+
+    refreshDashboard: fetchDashboard,
+  };
 };
+
+export default useDashboard;

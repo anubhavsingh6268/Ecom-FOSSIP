@@ -1,0 +1,71 @@
+/* ==========================
+   Sales Chart
+========================== */
+
+.sales-chart {
+  padding: 24px;
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+.chart-header h3 {
+  margin: 0;
+  font-size: 20px;
+  color: #222;
+}
+
+.chart-header p {
+  margin: 6px 0 0;
+  color: #8b8b8b;
+  font-size: 14px;
+}
+
+.chart-period {
+  padding: 8px 14px;
+  background: #f4f6f8;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+}
+
+.chart-wrapper {
+  width: 100%;
+}
+
+.sales-tooltip {
+  background: #ffffff;
+  border: 1px solid #ececec;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.tooltip-month {
+  margin: 0 0 6px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.tooltip-value {
+  margin: 0;
+  font-weight: 700;
+  color: #222;
+}
+
+@media (max-width: 768px) {
+  .sales-chart {
+    padding: 18px;
+  }
+
+  .chart-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

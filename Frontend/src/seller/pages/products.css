@@ -1,0 +1,102 @@
+.products-page {
+  padding: 24px;
+  background: #f8f9fb;
+  min-height: 100vh;
+}
+
+/* Loading */
+
+.products-loading,
+.products-error {
+  padding: 40px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.products-error {
+  color: #ef4444;
+}
+
+/* Toolbar */
+
+.products-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+
+  margin-bottom: 24px;
+}
+
+.add-product-btn {
+  border: none;
+  outline: none;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  background: #ef4444;
+  color: white;
+
+  padding: 14px 22px;
+
+  border-radius: 12px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.add-product-btn:hover {
+  background: #dc2626;
+}
+
+/* Shared Cards */
+
+.products-card {
+  background: white;
+
+  border: 1px solid #ececec;
+
+  border-radius: 18px;
+
+  overflow: hidden;
+
+  margin-bottom: 24px;
+}
+
+/* Bottom Stats */
+
+.products-stats {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+
+  gap: 20px;
+}
+
+/* Responsive */
+
+@media (max-width: 992px) {
+  .products-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .add-product-btn {
+    justify-content: center;
+  }
+
+  .products-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .products-page {
+    padding: 16px;
+  }
+}
